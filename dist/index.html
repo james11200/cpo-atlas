@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0f15">
+<meta name="description" content="用互動 3D 拆解探索 CPO 光引擎，從交換器、矽光子晶片與光纖陣列查找有公開來源的供應鏈角色。">
+<title>CPO Atlas｜光引擎供應鏈圖譜</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.min.js"}}
+</script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#explorer">跳至光引擎探索</a>
+<header class="masthead">
+  <div class="shell topbar">
+    <a class="brand" href="#explorer" aria-label="CPO Atlas 首頁">
+      <span class="brand-mark" data-icon="stack"></span><span>CPO<span class="brand-atlas"> Atlas</span></span>
+    </a>
+    <nav aria-label="主要導覽">
+      <a class="nav-current" href="#explorer" aria-current="location">3D 拆解</a>
+      <a href="#directory">供應鏈圖譜</a>
+      <a href="#sources">資料來源</a>
+    </nav>
+    <a class="top-source" href="#sources"><span data-icon="book"></span> 研究方法</a>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" id="explorer" aria-labelledby="main-title">
+    <div class="kicker"><span></span> CO-PACKAGED OPTICS</div>
+    <h1 id="main-title">拆解 CPO <em>光引擎</em></h1>
+    <p>從矽光子晶片到可拆式光纖，沿著 3D 結構探索每個元件的功能與供應鏈。</p>
+  </section>
+
+  <section class="workspace" aria-label="互動光引擎與元件詳情">
+    <div class="viewer" aria-label="3D 光引擎">
+      <div class="viewer-toolbar">
+        <h2><span data-icon="cube"></span> 光引擎拆解</h2>
+        <div class="segments" role="group" aria-label="光纖陣列構型">
+          <button type="button" data-variant="linear" aria-pressed="true">V-groove</button>
+          <button type="button" data-variant="matrix" aria-pressed="false">2D dFAU</button>
+        </div>
+      </div>
+      <div class="stage" id="stage" tabindex="0" aria-label="3D 展示區。方向鍵旋轉，加號與減號縮放。">
+        <div class="canvas-host" id="canvas-host" aria-hidden="true"></div>
+        <div class="stage-note"><i></i> 結構示意 · 非等比例</div>
+        <div class="callouts" id="callouts"></div>
+        <div class="stage-fallback" id="stage-fallback" hidden>
+          <div class="schematic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <p>目前無法啟用 3D 顯示。可從下方選擇元件並查閱供應鏈。</p>
+        </div>
+        <div class="view-actions" role="group" aria-label="視角工具">
+          <button type="button" data-view="in" title="放大" aria-label="放大"><span data-icon="plus"></span></button>
+          <button type="button" data-view="out" title="縮小" aria-label="縮小"><span data-icon="minus"></span></button>
+          <button type="button" data-view="reset" title="重設視角" aria-label="重設視角"><span data-icon="focus"></span></button>
+        </div>
+        <div class="stage-hint"><span data-icon="mouse"></span> 拖曳旋轉 · 滾輪縮放 · 點選元件</div>
+      </div>
+      <div class="viewer-controls">
+        <div class="range-control">
+          <label for="spread"><span data-icon="layers"></span> 分解程度</label>
+          <input id="spread" type="range" min="0" max="100" value="76" aria-describedby="spread-value">
+          <output id="spread-value" for="spread">76%</output>
+        </div>
+        <div class="toggles">
+          <button type="button" id="xray" aria-pressed="false"><span data-icon="scan"></span> 透視</button>
+          <button type="button" id="light" aria-pressed="false"><span data-icon="route"></span> 光路</button>
+        </div>
+      </div>
+      <div class="part-picker" id="part-picker" role="group" aria-label="選擇元件"></div>
+      <a class="mobile-inspector" href="#inspector">查看元件詳情 <span data-icon="chevron"></span></a>
+    </div>
+
+    <aside class="inspector" id="inspector" aria-label="所選元件供應鏈">
+      <div class="panel-top">
+        <h2><span data-icon="panel"></span> 元件詳情</h2>
+        <span id="component-index" class="panel-index"></span>
+      </div>
+      <div class="panel-content" id="panel-content" aria-live="polite"></div>
+      <div class="panel-bottom"><a href="#directory">瀏覽完整供應鏈 <span data-icon="chevron"></span></a></div>
+    </aside>
+  </section>
+
+  <section class="directory secondary" id="directory" aria-labelledby="directory-title">
+    <div class="section-header">
+      <div><div class="kicker"><span></span> SUPPLY CHAIN</div><h2 id="directory-title">供應鏈圖譜</h2><p>依元件或公司找到對應角色，並查看公開證據。</p></div>
+      <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="搜尋公司、元件或角色" aria-label="搜尋公司、元件或角色"></label>
+    </div>
+    <div class="directory-controls">
+      <div class="filter-row" id="filters" role="group" aria-label="依元件類型篩選"></div>
+      <label class="sr-only" for="evidence">依證據類型篩選</label>
+      <select id="evidence">
+        <option value="">全部證據類型</option>
+        <option value="named">平台公開點名</option>
+        <option value="collaboration">公開共同開發</option>
+        <option value="capability">公開產品／技術</option>
+      </select>
+    </div>
+    <div class="result-count" id="result-count" aria-live="polite"></div>
+    <div class="directory-grid" id="directory-grid"></div>
+  </section>
+
+  <section class="secondary sources" id="sources" aria-labelledby="source-title">
+    <div class="section-header">
+      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>查核日期 <time datetime="2026-12-03">2026 年 12 月 3 日</time></p></div>
+    </div>
+    <div class="method">
+      <div><b>平台公開點名</b><p>平台商公開說明廠商參與的產品、製程或供應角色，對應範圍以連結原文為準。</p></div>
+      <div><b>公開共同開發</b><p>合作任一方發表共同展示或開發資訊。卡片會標出具體合作內容。</p></div>
+      <div><b>公開產品／技術</b><p>廠商公布產品、展示或論文。依該技術對應到元件功能，也涵蓋平台商自有產品。</p></div>
+    </div>
+    <p class="scope">3D 為參考 Simple Tech Trend 架構重新建模的單顆光引擎教學示意。各平台的耦合、光纖通道與封裝實作不同。廠商卡片對應公開角色，不能用來推定示意零件的實際採購、規格或份額。</p>
+    <details class="source-list"><summary>展開原始資料連結</summary><ul id="source-links"></ul></details>
+  </section>
+</main>
+<footer><div class="shell footer-inner"><span class="brand"><span class="brand-mark" data-icon="stack"></span><span>CPO<span class="brand-atlas"> Atlas</span></span></span><span>光引擎結構與供應鏈研究</span></div></footer>
+<noscript><p class="noscript">請啟用 JavaScript 以操作光引擎與查閱元件資料。</p></noscript>
+</body>
+</html>
