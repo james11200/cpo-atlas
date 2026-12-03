@@ -8,6 +8,7 @@ const iconPaths = {
   panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16m3-11h1m-1 4h1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
   focus: '<path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4"/><circle cx="12" cy="12" r="3"/>',
   mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 6v4"/>',
   layers: '<path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/>',
@@ -32,6 +33,10 @@ let lastProjection;
 const stage = $('#stage');
 const panel = $('#panel-content');
 const spread = $('#spread');
+const vendorCard = $('#model-vendors');
+const vendorTitle = $('#model-vendors-title');
+const vendorList = $('#model-vendors-list');
+let vendorTrigger;
 const orderedParts = ['asic', 'substrate', 'pic', 'eic', 'coupler', 'rcp', 'fau', 'fiber', 'els'];
 const byId = new Map(parts.map(part => [part.id, part]));
 const highlight = part => `--part-color:${part.color}`;
@@ -51,6 +56,9 @@ function renderPanel() {
   const detail = isMatrix ? selected.alternate : selected.detail;
   const vendors = isMatrix ? [...selected.variantVendors, ...selected.vendors.slice(0, 2)] : selected.vendors;
   const description = isMatrix ? '以 4 × 10 二維孔陣列容納光纖。示意中以 45° 反射面折轉光路，微透鏡調整光束，讓可拆介面更容易對準晶片。' : selected.description;
+  const vendorRows = vendors.map(vendor => linkedSource(vendor.source, `
+    <span class="vendor-name">${vendor.company}</span>${evidence(vendor.evidence)}
+    <span class="vendor-role">${vendor.role}</span>`, 'vendor-row')).join('');
   $('#component-index').textContent = `${String(orderedParts.indexOf(selected.id) + 1).padStart(2, '0')} / ${parts.length}`;
   panel.innerHTML = `
     <div class="variant-chip" style="${highlight(selected)}"><i></i>${selected.short} · ${selected.category}</div>
@@ -60,21 +68,53 @@ function renderPanel() {
     <div class="specs">${detail.map(info => `<span>${info}</span>`).join('')}</div>
     <div class="panel-divider"></div>
     <div class="list-title">對應廠商 <span>${vendors.length} 家</span></div>
-    <div class="vendor-list">${vendors.map(vendor => linkedSource(vendor.source, `
-      <span class="vendor-name">${vendor.company}</span>${evidence(vendor.evidence)}
-      <span class="vendor-role">${vendor.role}</span>`, 'vendor-row')).join('')}</div>`;
+    <div class="vendor-list">${vendorRows}</div>`;
+  if (!vendorCard.hidden) {
+    vendorCard.style.setProperty('--part-color', selected.color);
+    vendorTitle.textContent = legiblePart(selected);
+    $('#model-vendors-count').textContent = `${vendors.length} 家`;
+    vendorList.innerHTML = vendorRows;
+    vendorList.scrollTop = 0;
+  }
 }
 
 function selectPart(id) {
   selected = byId.get(id);
   document.querySelectorAll('[data-part-select]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.partSelect === id));
+    const active = button.dataset.partSelect === id;
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-expanded', String(active && !vendorCard.hidden));
   });
   renderPanel();
   $('.mobile-inspector').firstChild.textContent = `查看${selected.name} `;
   model?.select(id, selected.color);
   if (lastProjection) projectCallouts(...lastProjection);
 }
+
+function showVendors(id, trigger = stage, fromKeyboard = false) {
+  vendorTrigger = trigger;
+  vendorCard.hidden = false;
+  selectPart(id);
+  if (fromKeyboard) vendorTitle.focus({ preventScroll: true });
+}
+
+function closeVendors() {
+  if (vendorCard.hidden) return;
+  const focusWasInCard = vendorCard.contains(document.activeElement);
+  vendorCard.hidden = true;
+  document.querySelectorAll('[data-part-select][aria-expanded="true"]').forEach(button => {
+    button.setAttribute('aria-expanded', 'false');
+  });
+  if (focusWasInCard) {
+    const focusTarget = vendorTrigger.getClientRects().length ? vendorTrigger : stage;
+    focusTarget.focus({ preventScroll: true });
+  }
+}
+
+$('#close-model-vendors').addEventListener('click', closeVendors);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeVendors();
+});
 
 const defaultCallouts = new Set(['asic', 'eic', 'rcp', 'fau', 'pic', 'fiber', 'els']);
 const leftCallouts = new Set(['asic', 'eic', 'rcp', 'substrate']);
@@ -84,7 +124,7 @@ for (const part of parts) {
   const left = leftCallouts.has(part.id);
   node.className = `callout ${left ? 'left' : 'right'}`;
   node.style.setProperty('--part-color', part.color);
-  node.innerHTML = `<i class="callout-line"></i><button type="button" class="callout-label" data-part-select="${part.id}" title="${legiblePart(part)}" aria-label="${legiblePart(part)}"><i></i>${part.short}</button>`;
+  node.innerHTML = `<i class="callout-line"></i><button type="button" class="callout-label" data-part-select="${part.id}" title="${legiblePart(part)}" aria-label="${legiblePart(part)}" aria-controls="model-vendors"><i></i>${part.short}</button>`;
   node.hidden = true;
   $('#callouts').append(node);
   callouts.set(part.id, { node, left });
@@ -92,6 +132,11 @@ for (const part of parts) {
 
 function projectCallouts(points, width, height) {
   lastProjection = [points, width, height];
+  if (!vendorCard.hidden) {
+    const [x, y] = points.get(selected.id);
+    vendorCard.dataset.side = x < width / 2 ? 'right' : 'left';
+    vendorCard.dataset.vertical = y < height / 2 ? 'bottom' : 'top';
+  }
   const compact = width < 510;
   const keep = compact ? new Set(['asic', 'fau', 'pic']) : defaultCallouts;
   const columns = [[], []];
@@ -131,11 +176,11 @@ function projectCallouts(points, width, height) {
 
 $('#part-picker').innerHTML = orderedParts.map(id => {
   const part = byId.get(id);
-  return `<button type="button" class="part-chip" style="${highlight(part)}" data-part-select="${id}" title="${legiblePart(part)}" aria-label="${legiblePart(part)}"><i></i>${part.short}</button>`;
+  return `<button type="button" class="part-chip" style="${highlight(part)}" data-part-select="${id}" title="${legiblePart(part)}" aria-label="${legiblePart(part)}" aria-controls="model-vendors"><i></i>${part.short}</button>`;
 }).join('');
 
 document.querySelectorAll('[data-part-select]').forEach(button => {
-  button.addEventListener('click', () => selectPart(button.dataset.partSelect));
+  button.addEventListener('click', event => showVendors(button.dataset.partSelect, button, event.detail === 0));
 });
 
 const switchVariant = next => {
@@ -260,7 +305,7 @@ function setModelAvailability(available) {
 
 try {
   const { createModel } = await import('./model.js');
-  model = createModel($('#canvas-host'), { select: selectPart, project: projectCallouts, available: setModelAvailability });
+  model = createModel($('#canvas-host'), { select: showVendors, project: projectCallouts, available: setModelAvailability });
   model.select(selected.id, selected.color);
   model.variant(variant);
   for (const id of ['xray', 'light']) model[id]($(`#${id}`).getAttribute('aria-pressed') === 'true');

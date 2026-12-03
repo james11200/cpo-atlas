@@ -359,7 +359,10 @@ export function createModel(host, setters) {
   let down = null;
   const canvas = renderer.domElement;
   canvas.addEventListener('pointerdown', event => {
-    if (event.button === 0) down = [event.clientX, event.clientY];
+    down = event.isPrimary && event.button === 0 ? [event.clientX, event.clientY] : null;
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (down && Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 5) down = null;
   });
   canvas.addEventListener('pointercancel', () => { down = null; });
   canvas.addEventListener('pointerup', event => {

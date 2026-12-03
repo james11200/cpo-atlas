@@ -47,6 +47,16 @@
         <div class="canvas-host" id="canvas-host" aria-hidden="true"></div>
         <div class="stage-note"><i></i> 結構示意 · 非等比例</div>
         <div class="callouts" id="callouts"></div>
+        <section class="model-vendors" id="model-vendors" aria-labelledby="model-vendors-title" hidden>
+          <header>
+            <div>
+              <div class="model-vendors-caption">對應供應商 <span id="model-vendors-count"></span></div>
+              <h3 id="model-vendors-title" tabindex="-1"></h3>
+            </div>
+            <button type="button" id="close-model-vendors" aria-label="關閉供應商卡片" data-icon="close"></button>
+          </header>
+          <div class="vendor-list" id="model-vendors-list"></div>
+        </section>
         <div class="stage-fallback" id="stage-fallback" hidden>
           <div class="schematic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           <p>目前無法啟用 3D 顯示。可從下方選擇元件並查閱供應鏈。</p>
@@ -56,7 +66,7 @@
           <button type="button" data-view="out" title="縮小" aria-label="縮小"><span data-icon="minus"></span></button>
           <button type="button" data-view="reset" title="重設視角" aria-label="重設視角"><span data-icon="focus"></span></button>
         </div>
-        <div class="stage-hint"><span data-icon="mouse"></span> 拖曳旋轉 · 滾輪縮放 · 點選元件</div>
+        <div class="stage-hint"><span data-icon="mouse"></span> 點選標籤或零件查看供應商</div>
       </div>
       <div class="viewer-controls">
         <div class="range-control">
