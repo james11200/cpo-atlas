@@ -114,6 +114,10 @@ output { font: 600 .8rem var(--mono); color: var(--mint); width: 4ch; }
 .list-title { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; font-weight: 680; margin-bottom: 8px; }
 .list-title span { color: var(--quiet); font: .75rem var(--mono); }
 .vendor-list { display: grid; gap: 6px; }
+.vendor-note { color: var(--muted); font-size: .79rem; }
+.vendor-related { min-width: 0; border-top: 1px solid #314252; padding-top: 7px; }
+.vendor-group-title { color: #ebc395; font-size: .78rem; font-weight: 650; }
+.vendor-related .vendor-group-title { margin-bottom: 4px; }
 .vendor-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4px; row-gap: 3px; align-items: start; border: 1px solid #283a49; border-radius: 7px; padding: 8px 9px; background: #131e29; }
 .vendor-row:hover { border-color: #578572; background: #162630; }
 .vendor-name { font-size: .87rem; font-weight: 740; line-height: 1.3; }
@@ -205,6 +209,7 @@ select { appearance: none; padding-right: 29px; background-image: url("data:imag
 .directory-card { min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); padding: 12px; display: grid; gap: 8px; }
 .directory-card header, .directory-card footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .directory-card h3 { font-size: .98rem; }
+.directory-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
 .directory-card .region, .directory-card p { color: var(--muted); font-size: .83rem; }
 .directory-card button { text-align: left; border: 0; background: transparent; color: var(--part-color); font-size: .8rem; padding: 0; }
 .directory-card a { color: var(--muted); font-size: .8rem; white-space: nowrap; }

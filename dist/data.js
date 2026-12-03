@@ -30,7 +30,7 @@ export const sources = {
   coi: ['OIF｜Scale-up Compute Optics Interface 白皮書', 'https://www.oiforum.com/wp-content/uploads/OIF-EEI-COI-WP-01.0.pdf'],
 };
 
-const item = (company, region, role, evidence, source) => ({company, region, role, evidence, source});
+const item = (company, region, role, evidence, source, details) => ({ company, region, role, evidence, source, ...details });
 
 export const evidenceNames = { named: '平台公開點名', collaboration: '公開共同開發', capability: '公開產品／技術' };
 
@@ -40,15 +40,14 @@ export const parts = [
     description: '把多芯光纖固定在精密間距上，再插入 RCP 接收座，讓光纖與晶片耦合介面對準。可拆式設計便於組裝、檢測與維修。',
     detail: ['40 芯', '1 × 40 單排 V 槽', '4 CW / 16 Tx / 16 Rx / 4 回環'],
     alternate: ['40 芯', '4 × 10 微透鏡陣列', '4 CW / 16 Tx / 16 Rx / 4 回環'],
+    vendorNote: '圖中為 40 芯構型示意。廠商依公開技術對應，排列與通道數以來源為準。',
     vendors: [
       item('Lightmatter', '美國', 'vClick 可拆式光纖陣列', 'collaboration', 'lightmatter'),
       item('SENKO', '日本', 'MPC 可拆式光學介面', 'collaboration', 'senko'),
       item('Corning', '美國', '高密度 FAU 與光纖端接', 'capability', 'corning'),
-      item('SUNA', '中國', 'CPO 多通道精密 V 槽', 'capability', 'suna')
-    ],
-    variantVendors: [
-      item('AGC', '日本', 'CPO 用玻璃微透鏡陣列', 'capability', 'agc'),
-      item('住友電工', '日本', 'CPO 用二維光纖陣列原型', 'capability', 'sumitomo')
+      item('AGC', '日本', 'CPO 多排玻璃微透鏡，公開示例有 2 × 40', 'capability', 'agc', { variant: 'matrix' }),
+      item('住友電工', '日本', 'CPO 二維光纖陣列研究原型（2 × 12）', 'capability', 'sumitomo', { variant: 'matrix' }),
+      item('SUNA', '中國', '側邊耦合用多通道 V 槽', 'capability', 'suna', { variant: 'linear', relation: '側邊耦合對照' }),
     ],
   },
   {
@@ -72,7 +71,7 @@ export const parts = [
     detail: ['Driver / TIA', 'EIC–PIC 堆疊'],
     vendors: [
       item('台積電 TSMC', '台灣', 'COUPE 的 EIC 與 PIC 異質整合', 'capability', 'coupe'),
-      item('矽品 SPIL', '台灣', 'Spectrum-X 晶片級封裝、組裝與測試', 'named', 'production')
+      item('矽品 SPIL', '台灣', 'Spectrum-X 晶片級封裝、組裝與測試', 'named', 'production', { relation: '相關封裝服務' })
     ],
   },
   {
@@ -98,8 +97,7 @@ export const parts = [
     description: '承載交換器 ASIC 與光引擎，提供訊號走線與供電。封裝基板製造與晶片級封裝組裝分屬不同供應鏈環節。',
     detail: ['共用封裝', '電氣走線'],
     vendors: [
-      item('SHINKO 新光電氣', '日本', 'CPO 用高密度封裝基板開發', 'capability', 'shinko'),
-      item('矽品 SPIL', '台灣', 'Spectrum-X 晶片級封裝與測試', 'named', 'production')
+      item('SHINKO 新光電氣', '日本', 'CPO 用高密度封裝基板開發', 'capability', 'shinko')
     ],
   },
   {

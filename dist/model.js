@@ -64,6 +64,7 @@ function plateMark(group, label, width, depth, x, y, z, color = '#ccfff5') {
   const texture = new T.CanvasTexture(stamp);
   texture.colorSpace = T.SRGBColorSpace;
   const mark = new T.Mesh(new T.PlaneGeometry(width, depth), new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, opacity: .82 }));
+  mark.userData.decoration = true;
   mark.rotation.x = -Math.PI / 2;
   mark.position.set(x, y, z);
   group.add(mark);
@@ -99,6 +100,7 @@ export function createModel(host, setters) {
   controls.target.copy(target);
   camera.position.copy(view);
   controls.update();
+  controls.saveState();
 
   scene.add(new T.HemisphereLight(0xe2f7ff, 0x31425c, 2.05));
   const key = new T.DirectionalLight(0xccedff, 3.0);
@@ -221,11 +223,15 @@ export function createModel(host, setters) {
   const linearCoupler = new T.Group();
   const matrixCoupler = new T.Group();
   coupler.add(linearCoupler, matrixCoupler);
+  const couplerChannels = {
+    linear: gridPositions(40, 1, 2.45, 0, .041),
+    matrix: gridPositions(10, 4, 2.04, .45, .041),
+  };
   const laserMint = new T.MeshStandardMaterial({ color: 0x63d1be, emissive: 0x168c70, emissiveIntensity: .44, metalness: .27 });
   block(linearCoupler, [2.65, .061, .30], [0, 0, 0], midnight, .015);
-  repeated(linearCoupler, new T.BoxGeometry(.033, .025, .155), laserMint, gridPositions(40, 1, 2.45, 0, .041));
+  repeated(linearCoupler, new T.BoxGeometry(.033, .025, .155), laserMint, couplerChannels.linear);
   block(matrixCoupler, [2.45, .061, .65], [0, 0, 0], midnight, .015);
-  repeated(matrixCoupler, new T.BoxGeometry(.064, .024, .063), laserMint, gridPositions(10, 4, 2.04, .45, .041));
+  repeated(matrixCoupler, new T.BoxGeometry(.064, .024, .063), laserMint, couplerChannels.matrix);
 
   const receiver = part('rcp', [engineX, .60, .91], 2.58, [-1.43, .19, .27]);
   const frameMaterial = material(0x4e848f, .59, .31);
@@ -251,8 +257,12 @@ export function createModel(host, setters) {
     for (const x of [-1.33, 1.33]) block(version, [.17, .24, depth + .03], [x, .137, 0], lightMetal, .04);
     glassLids.push(block(version, [2.45, .10, depth - .08], [0, .238, 0], clear.clone(), .028));
   }
-  repeated(linearFau, new T.BoxGeometry(.034, .027, .62), lightMetal, gridPositions(40, 1, 2.38, 0, .143));
-  repeated(matrixFau, new T.SphereGeometry(.049, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2), laserMint, gridPositions(10, 4, 2.22, .64, .15));
+  const fauChannels = {
+    linear: gridPositions(40, 1, 2.38, 0, .143),
+    matrix: gridPositions(10, 4, 2.22, .64, .15),
+  };
+  repeated(linearFau, new T.BoxGeometry(.034, .027, .62), lightMetal, fauChannels.linear);
+  repeated(matrixFau, new T.SphereGeometry(.049, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2), laserMint, fauChannels.matrix);
   const mirror = block(matrixFau, [2.41, .055, .19], [0, .162, -.32], socketMetal, .016);
   mirror.rotation.x = Math.PI / 4;
 
@@ -322,34 +332,41 @@ export function createModel(host, setters) {
   let width = 1;
   let height = 1;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const tracedChannels = { linear: [2, 9, 30, 37], matrix: [1, 13, 26, 38] };
+  const traceColors = [0xf2b36b, 0x51b6ff, 0x65efd1, 0x65efd1];
+
   function updateGeometry() {
     for (const piece of pieces.values()) piece.root.position.y = piece.base + piece.separation * spread;
     rebuildCables();
+    updateLightPaths();
+  }
+
+  function updateLightPaths() {
     for (const mesh of [...lightPaths.children]) {
       mesh.geometry.dispose();
       mesh.material.dispose();
       mesh.removeFromParent();
     }
     const routes = [];
-    for (const x of [-1.12, -.69, .69, 1.12]) {
-      const from = vector(engineX + x, coupler.position.y + .08, .91);
-      const through = vector(engineX + x, receiver.position.y + .18, .91);
-      const to = vector(engineX + x, fau.position.y + .20, .91);
+    tracedChannels[variant].forEach((channel, index) => {
+      const from = vector(...couplerChannels[variant][channel]).add(coupler.position);
+      const to = vector(...fauChannels[variant][channel]).add(fau.position);
       routes.push(from, to);
       if (lightOn) {
-        const color = x < -.9 ? 0xf2b36b : x < 0 ? 0x51b6ff : 0x65efd1;
-        wire(lightPaths, [from, through, to], .023, new T.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false }));
+        const color = traceColors[index];
+        wire(lightPaths, [from, from.clone().lerp(to, .5), to], .023, new T.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthWrite: false }));
       }
-    }
+    });
     if (lightOn) {
       wire(lightPaths, [
-        vector(engineX - 1.12, coupler.position.y + .08, .91),
+        routes[0],
         vector(engineX - .82, pic.position.y + .347, .55),
         vector(engineX - .40, pic.position.y + .347, .12),
         vector(engineX + .65, pic.position.y + .347, -.06),
       ], .027, new T.MeshBasicMaterial({ color: 0xf7bd77 }));
     }
     guideGeometry.setFromPoints(routes);
+    guideGeometry.computeBoundingSphere();
     guides.computeLineDistances();
     guides.visible = spread > .16;
   }
@@ -372,9 +389,9 @@ export function createModel(host, setters) {
     const box = canvas.getBoundingClientRect();
     pointer.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
     ray.setFromCamera(pointer, camera);
-    for (const hit of ray.intersectObjects([...pieces.values()].map(piece => piece.root), true)) {
-      if (hit.object.isMesh && hit.object.material.transparent && hit.object.material.opacity < .20) continue;
-      let root = hit.object;
+    for (const { object } of ray.intersectObjects([...pieces.values()].map(piece => piece.root), true)) {
+      if (!object.isMesh || object.userData.decoration || (object.material.transparent && object.material.opacity < .20)) continue;
+      let root = object;
       while (root?.visible && !root.userData.part) root = root.parent;
       if (root?.visible && root.userData.part) {
         setters.select(root.userData.part);
@@ -452,9 +469,11 @@ export function createModel(host, setters) {
       needsFrame = true;
     },
     variant(next) {
+      if (variant === next) return;
       variant = next;
       matrixCoupler.visible = matrixFau.visible = variant === 'matrix';
       linearCoupler.visible = linearFau.visible = variant === 'linear';
+      updateLightPaths();
       needsFrame = true;
     },
     spread(next) { goal = next / 100; },
@@ -471,14 +490,17 @@ export function createModel(host, setters) {
     light(enabled) { lightOn = enabled; updateGeometry(); needsFrame = true; },
     view(action) {
       if (action === 'reset') {
-        controls.target.copy(target);
-        camera.position.copy(view);
-        camera.zoom = 1;
+        const damping = controls.enableDamping;
+        // Clear the pending rotation before restoring the saved view.
+        controls.enableDamping = false;
+        controls.update();
+        controls.reset();
+        controls.enableDamping = damping;
       } else {
         camera.zoom = T.MathUtils.clamp(camera.zoom * (action === 'in' ? 1.22 : 1 / 1.22), controls.minZoom, controls.maxZoom);
+        camera.updateProjectionMatrix();
+        controls.update();
       }
-      camera.updateProjectionMatrix();
-      controls.update();
       needsFrame = true;
     },
     rotate(horizontal, vertical) {

@@ -55,11 +55,18 @@ function linkedSource(source, content, className = '') {
 function renderPanel() {
   const isMatrix = selected.alternate && variant === 'matrix';
   const detail = isMatrix ? selected.alternate : selected.detail;
-  const vendors = isMatrix ? [...selected.variantVendors, ...selected.vendors.slice(0, 2)] : selected.vendors;
+  const matching = selected.vendors.filter(vendor => !vendor.variant || vendor.variant === variant);
+  const vendors = matching.filter(vendor => !vendor.relation);
+  const related = matching.filter(vendor => vendor.relation);
   const description = isMatrix ? '以 4 × 10 二維孔陣列容納光纖。示意中以 45° 反射面折轉光路，微透鏡調整光束，讓可拆介面更容易對準晶片。' : selected.description;
-  const vendorRows = vendors.map(vendor => linkedSource(vendor.source, `
+  const vendorRow = vendor => linkedSource(vendor.source, `
     <span class="vendor-name">${vendor.company}</span>${evidence(vendor.evidence)}
-    <span class="vendor-role">${vendor.role}</span>`, 'vendor-row')).join('');
+    <span class="vendor-role">${vendor.role}</span>`, 'vendor-row');
+  const vendorRows = [
+    selected.vendorNote ? `<p class="vendor-note">${selected.vendorNote}</p>` : '',
+    ...vendors.map(vendorRow),
+    ...related.map(vendor => `<div class="vendor-related"><p class="vendor-group-title">${vendor.relation}</p>${vendorRow(vendor)}</div>`)
+  ].join('');
   $('#component-index').textContent = `${String(orderedParts.indexOf(selected.id) + 1).padStart(2, '0')} / ${parts.length}`;
   panel.innerHTML = `
     <div class="variant-chip" style="${highlight(selected)}"><i></i>${selected.short} · ${selected.category}</div>
@@ -235,10 +242,7 @@ stage.addEventListener('keydown', event => {
   }
 });
 
-const entries = parts.flatMap(part => [
-  ...part.vendors.map(vendor => ({ ...vendor, part })),
-  ...(part.variantVendors ?? []).map(vendor => ({ ...vendor, part, variant: 'matrix' }))
-]);
+const entries = parts.flatMap(part => part.vendors.map(vendor => ({ ...vendor, part })));
 const categories = [...new Set(parts.map(part => part.category))];
 $('#filters').innerHTML = ['', ...categories].map(group => `<button type="button" data-group="${group}" aria-pressed="${!group}">${group || '全部元件'}</button>`).join('');
 
@@ -249,13 +253,13 @@ function renderDirectory() {
     (!category || part.category === category) && (!evidenceType || evidenceType === type) &&
     `${company} ${role} ${part.name} ${part.english} ${part.short} ${region}`.toLocaleLowerCase().includes(query));
   $('#result-count').textContent = `${matches.length} 筆元件與廠商對應`;
-  $('#directory-grid').innerHTML = matches.map(({ company, role, region, part, evidence: type, source, variant: entryVariant }) => `
+  $('#directory-grid').innerHTML = matches.map(({ company, role, region, part, evidence: type, source, relation, variant: entryVariant }) => `
     <article class="directory-card" style="${highlight(part)}">
       <header><h3>${company}</h3><span class="region">${region}</span></header>
       <p>${role}</p>
-      ${evidence(type)}
+      <div class="directory-badges">${evidence(type)}${relation ? `<span class="vendor-group-title">${relation}</span>` : ''}</div>
       <footer>
-        <button type="button" data-open-part="${part.id}" data-open-variant="${entryVariant ?? ''}">${legiblePart(part)}</button>
+        <button type="button" data-open-part="${part.id}" data-open-company="${company}" data-open-variant="${entryVariant ?? ''}">${legiblePart(part)}</button>
         ${linkedSource(source, `來源 ${icon('link')}`)}
       </footer>
     </article>`).join('') || '<p class="empty">找不到符合條件的資料。</p>';
@@ -272,12 +276,9 @@ $('#filters').addEventListener('click', event => {
 $('#directory-grid').addEventListener('click', event => {
   const button = event.target.closest('[data-open-part]');
   if (!button) return;
-  selectPart(button.dataset.openPart);
-  if (button.dataset.openVariant) switchVariant(button.dataset.openVariant);
-  history.replaceState(null, '', '#explorer');
-  updateNav();
-  stage.focus({ preventScroll: true });
-  $('#explorer').scrollIntoView();
+  const { openPart, openCompany, openVariant } = button.dataset;
+  if (openVariant && openVariant !== variant) switchVariant(openVariant);
+  openExplorerPart(openPart, openCompany);
 });
 
 function updateNav() {
@@ -289,13 +290,17 @@ function updateNav() {
     else link.removeAttribute('aria-current');
   });
 }
-mountOpticalGuide($('#optical-guide'), id => {
+function openExplorerPart(id, company) {
   showVendors(id);
-  history.pushState(null, '', '#explorer');
+  if (location.hash !== '#explorer') history.pushState(null, '', '#explorer');
   updateNav();
-  stage.focus({ preventScroll: true });
+  const row = company && [...vendorList.querySelectorAll('.vendor-row')]
+    .find(link => link.querySelector('.vendor-name').textContent === company);
+  if (row) vendorList.scrollTop = row.getBoundingClientRect().top - vendorList.getBoundingClientRect().top;
+  (row || vendorTitle).focus({ preventScroll: true });
   stage.scrollIntoView({ block: 'center' });
-});
+}
+mountOpticalGuide($('#optical-guide'), openExplorerPart);
 window.addEventListener('hashchange', updateNav);
 $('#search').addEventListener('input', renderDirectory);
 $('#evidence').addEventListener('change', renderDirectory);
