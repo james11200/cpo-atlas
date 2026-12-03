@@ -17,6 +17,17 @@ export const sources = {
   coherent: ['Coherent｜CPO 與外部光源展示', 'https://ir.coherent.com/news-releases/news-release-details/coherent-demonstrates-multiple-co-packaged-optics-cpo'],
   productionVideo: ['NVIDIA｜Spectrum-X 量產夥伴影片', 'https://www.youtube.com/watch?v=CNM6Mmqrfeg'],
   oif: ['OIF｜ELSFP 實作協議', 'https://www.oiforum.com/wp-content/uploads/OIF-ELSFP-02.0-1.pdf'],
+  opticalExplainer: ['lllllin12｜光通訊實體連線圖解', 'https://joseppllj.github.io/optical-explainer/'],
+  rack: ['NVIDIA｜GB300 NVL72 機櫃與運算托盤', 'https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components'],
+  fabric: ['NVIDIA｜GB300 網路邏輯架構', 'https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/network-logical-architecture'],
+  lpo: ['LPO MSA｜線性可插拔光學', 'https://www.lpo-msa.org/home/faqs.html'],
+  npo: ['OIF｜前面板、近封裝與共封裝架構', 'https://www.oiforum.com/wp-content/uploads/OIF_Scaling_EEI_Interconnects_13Oct26_Workshop_Kocsis.pdf#page=7'],
+  davisson: ['Broadcom｜Tomahawk 6 Davisson', 'https://investors.broadcom.com/news-releases/news-release-details/broadcom-announces-tomahawkr-6-davisson-industrys-first-1024'],
+  quantum: ['NVIDIA｜Quantum-X 與 Spectrum-X 光學架構', 'https://developer.nvidia.com/blog/how-industry-collaboration-fosters-nvidia-co-packaged-optics/'],
+  dr8: ['Coherent｜800G DR8 規格', 'https://www.coherent.com/content/dam/coherent/site/en/resources/datasheet/networking/optical-transceivers/osfp/ftce4517e1pxm-transceiver-ds.pdf'],
+  dr4and8: ['Coherent｜800G DR4 與 1.6T DR8', 'https://www.coherent.com/news/press-releases/broad-portfolio-showcase-ecoc-2024'],
+  fr4: ['Coherent｜400G FR4 規格', 'https://www.coherent.com/resources/datasheet/networking/optical-transceivers/osfp/ftcd4315e1pcl-optical-transceiver-ds.pdf'],
+  coi: ['OIF｜Scale-up Compute Optics Interface 白皮書', 'https://www.oiforum.com/wp-content/uploads/OIF-EEI-COI-WP-01.0.pdf'],
 };
 
 const item = (company, region, role, evidence, source) => ({company, region, role, evidence, source});

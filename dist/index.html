@@ -21,7 +21,8 @@
     </a>
     <nav aria-label="主要導覽">
       <a class="nav-current" href="#explorer" aria-current="location">3D 拆解</a>
-      <a href="#directory">供應鏈圖譜</a>
+      <a href="#optical-guide">光互連</a>
+      <a href="#directory">供應鏈</a>
       <a href="#sources">資料來源</a>
     </nav>
     <a class="top-source" href="#sources"><span data-icon="book"></span> 研究方法</a>
@@ -93,6 +94,88 @@
     </aside>
   </section>
 
+  <section class="secondary optical-guide" id="optical-guide" aria-labelledby="guide-title">
+    <div class="section-header">
+      <div>
+        <div class="kicker"><span></span> OPTICAL INTERCONNECT</div>
+        <h2 id="guide-title">從 GPU 到交換器</h2>
+        <p>沿著跨機櫃連線，找出光電轉換的位置，再比對 CPO 光引擎裡的零件。</p>
+      </div>
+      <a class="guide-reference" href="https://joseppllj.github.io/optical-explainer/" target="_blank" rel="noopener noreferrer">閱讀原始圖解 <span data-icon="link"></span></a>
+    </div>
+
+    <div class="guide-fabrics">
+      <article><span>機櫃內 · SCALE-UP</span><h3>GPU 互連</h3><p>以 GB300 NVL72 為例，18 個運算托盤搭載 72 顆 GPU，透過銅纜背板連到 9 個 NVLink 交換托盤。</p><a href="https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components" target="_blank" rel="noopener noreferrer">NVIDIA 機櫃架構</a></article>
+      <article><span>跨機櫃 · SCALE-OUT</span><h3>叢集運算網路</h3><p>網卡把流量送出機櫃。Leaf 交換器接入運算節點，Spine 在不同 Leaf 之間轉送，跨櫃路徑常以光纖連接。</p><a href="https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/network-logical-architecture" target="_blank" rel="noopener noreferrer">NVIDIA 網路拓撲</a></article>
+    </div>
+
+    <div class="guide-route">
+      <div class="guide-block-head">
+        <h3>一段跨櫃光路</h3>
+        <div class="guide-modes" id="guide-modes" role="group" aria-label="選擇交換器端的光學架構"></div>
+      </div>
+      <p id="guide-mode-description" class="guide-mode-description" aria-live="polite"></p>
+      <div class="guide-network" id="guide-network" role="group" aria-label="沿著資料路徑選擇元件位置"></div>
+      <div class="guide-stage-detail" id="guide-stage-detail" aria-live="polite"></div>
+    </div>
+
+    <div class="guide-workbench">
+      <section class="guide-panel" aria-labelledby="guide-switch-title">
+        <h3 id="guide-switch-title">交換平台的面板密度</h3>
+        <p>比較交換容量時，也要看每埠速率、連接器與每埠占用的纖芯。光引擎移入機箱後，前面板可以把更多空間留給光纖連接器。</p>
+        <div class="guide-table-wrap" tabindex="0" role="region" aria-label="可橫向捲動的 CPO 交換平台比較">
+          <table class="guide-table">
+            <thead><tr><th scope="col">代表平台</th><th scope="col">交換容量</th><th scope="col">光學配置</th></tr></thead>
+            <tbody id="guide-platforms"></tbody>
+          </table>
+        </div>
+        <p class="guide-footnote">可插拔基準例：51.2 Tb/s 若分成 64 個 800G DR8 埠，每埠使用 16 芯，合計 1,024 芯資料光纖。</p>
+        <p class="guide-footnote">容量採各原廠公布值。系統總容量、單顆 ASIC 頻寬與單顆光引擎頻寬是不同層級的規格。</p>
+      </section>
+
+      <section class="guide-panel" aria-labelledby="guide-calc-title">
+        <h3 id="guide-calc-title">叢集連線估算</h3>
+        <p>調整 GPU 數和交換器埠數，再切換光學架構，查看連線端點與資料纖芯的量級。</p>
+        <div class="guide-fields">
+          <label for="guide-gpus">GPU 數<input type="number" id="guide-gpus" min="1" max="200000" step="1" value="9216" required></label>
+          <label for="guide-ports">每台交換器埠數<select id="guide-ports"><option value="64">64 埠</option><option value="128" selected>128 埠</option><option value="144">144 埠</option><option value="512">512 埠</option></select></label>
+          <label for="guide-fibers">每段光鏈路<select id="guide-fibers"><option value="8">800G DR4 · 8 芯</option><option value="16">800G DR8 · 16 芯</option><option value="16">1.6T DR8 · 16 芯</option><option value="2">400G FR4 · 2 芯</option></select></label>
+        </div>
+        <p class="guide-calc-mode" id="guide-calc-mode"></p>
+        <div id="guide-results" class="guide-results" aria-live="polite"></div>
+        <details class="guide-assumptions">
+          <summary>估算假設與公式</summary>
+          <p>假設每顆 GPU 使用一個網路埠，各層鏈路同速，且以理想無阻塞拓撲估算。對有 <i>k</i> 個埠的交換器，一、二、三層的容量上限分別為 <i>k</i>、<i>k</i>² ÷ 2、<i>k</i>³ ÷ 4。鏈路段數約為 GPU 數乘上層數。資料纖芯為各段收發纖芯加總。</p>
+          <p>兩端可插拔時，每條鏈路估兩個模組端點。NPO／CPO 情境保留網卡端可插拔，所有交換器端由光引擎承接。結果以埠端計數。備援、配線架、光引擎分組與外部雷射供光纖芯要按機型另算。</p>
+        </details>
+      </section>
+    </div>
+
+    <div class="guide-workbench">
+      <section class="guide-panel" aria-labelledby="guide-spec-title">
+        <h3 id="guide-spec-title">規格怎麼讀</h3>
+        <dl class="guide-glossary">
+          <div><dt>800G DR8、800G DR4</dt><dd>總速率相同。前者由 8 條 100G 光通道組成，後者由 4 條 200G 光通道組成。平行光每通道分用發射和接收纖芯。</dd></div>
+          <div><dt>1.6T DR8、400G FR4</dt><dd>1.6T DR8 用 8 條 200G 光通道。400G FR4 則將 4 個波長合到同一對單模光纖。通道數、波長數與纖芯數各有自己的含義。</dd></div>
+          <div><dt>SerDes、MPO、ELSFP</dt><dd>SerDes 是晶片的高速電氣介面。MPO 是多芯光纖接頭。ELSFP 是可插拔的外部雷射外形規格，用來傳送連續波光源。</dd></div>
+          <div><dt>光通道速率演進</dt><dd>每通道 100G 可支援 800G DR8，200G 可支援 1.6T DR8。Broadcom 也公開了每通道 400G 的後續 CPO 研發方向。</dd></div>
+        </dl>
+        <div class="guide-sources" id="guide-spec-sources"></div>
+      </section>
+
+      <section class="guide-panel" aria-labelledby="guide-transition-title">
+        <h3 id="guide-transition-title">零件需求怎麼變</h3>
+        <dl class="guide-glossary">
+          <div><dt>可插拔／LPO</dt><dd>維修與插拔仍在前面板。LPO 讓主機端 SerDes 與線性電氣通道承擔更多工作。</dd></div>
+          <div><dt>NPO／CPO</dt><dd>交換器端的光學移進機箱。光引擎封裝、光纖對準、可拆式介面和光源維修成為設計重點。</dd></div>
+          <div><dt>Scale-up 光學化</dt><dd>當同一 GPU 互連域需要跨出機櫃，可用板距、頻寬與功耗判斷何時導入光學。OIF 的 COI 白皮書討論這類場景。</dd></div>
+        </dl>
+        <div class="guide-sources" id="guide-transition-sources"></div>
+        <a class="guide-directory-link" href="#directory">查看公開供應鏈角色 <span data-icon="chevron"></span></a>
+      </section>
+    </div>
+  </section>
+
   <section class="directory secondary" id="directory" aria-labelledby="directory-title">
     <div class="section-header">
       <div><div class="kicker"><span></span> SUPPLY CHAIN</div><h2 id="directory-title">供應鏈圖譜</h2><p>依元件或公司找到對應角色，並查看公開證據。</p></div>
@@ -114,14 +197,14 @@
 
   <section class="secondary sources" id="sources" aria-labelledby="source-title">
     <div class="section-header">
-      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>查核日期 <time datetime="2026-12-03">2026 年 12 月 3 日</time></p></div>
+      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>資料更新 <time datetime="2026-12-04">2026 年 12 月 4 日</time></p></div>
     </div>
     <div class="method">
       <div><b>平台公開點名</b><p>平台商公開說明廠商參與的產品、製程或供應角色，對應範圍以連結原文為準。</p></div>
       <div><b>公開共同開發</b><p>合作任一方發表共同展示或開發資訊。卡片會標出具體合作內容。</p></div>
       <div><b>公開產品／技術</b><p>廠商公布產品、展示或論文。依該技術對應到元件功能，也涵蓋平台商自有產品。</p></div>
     </div>
-    <p class="scope">3D 為參考 Simple Tech Trend 架構重新建模的單顆光引擎教學示意。各平台的耦合、光纖通道與封裝實作不同。廠商卡片對應公開角色，不能用來推定示意零件的實際採購、規格或份額。</p>
+    <p class="scope">3D 為參考 Simple Tech Trend 架構重新建模的單顆光引擎教學示意，各平台的耦合與封裝實作各有差異。光互連導覽參考 lllllin12 的 Optical Explainer，並以設備商和標準組織資料補充。廠商卡片只標註公開資料可支持的技術與供應角色。</p>
     <details class="source-list"><summary>展開原始資料連結</summary><ul id="source-links"></ul></details>
   </section>
 </main>

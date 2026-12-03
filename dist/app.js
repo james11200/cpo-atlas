@@ -1,4 +1,5 @@
 import { parts, sources, evidenceNames } from './data.js';
+import { mountOpticalGuide } from './optical-guide.js';
 
 const $ = selector => document.querySelector(selector);
 const iconPaths = {
@@ -288,6 +289,13 @@ function updateNav() {
     else link.removeAttribute('aria-current');
   });
 }
+mountOpticalGuide($('#optical-guide'), id => {
+  showVendors(id);
+  history.pushState(null, '', '#explorer');
+  updateNav();
+  stage.focus({ preventScroll: true });
+  stage.scrollIntoView({ block: 'center' });
+});
 window.addEventListener('hashchange', updateNav);
 $('#search').addEventListener('input', renderDirectory);
 $('#evidence').addEventListener('change', renderDirectory);
