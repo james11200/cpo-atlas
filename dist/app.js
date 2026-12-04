@@ -75,12 +75,12 @@ function renderPanel() {
     <p class="part-description">${description}</p>
     <div class="specs">${detail.map(info => `<span>${info}</span>`).join('')}</div>
     <div class="panel-divider"></div>
-    <div class="list-title">對應廠商 <span>${vendors.length} 家</span></div>
+    <div class="list-title">對應廠商 <span>${matching.length} 家</span></div>
     <div class="vendor-list">${vendorRows}</div>`;
   if (!vendorCard.hidden) {
     vendorCard.style.setProperty('--part-color', selected.color);
     vendorTitle.textContent = legiblePart(selected);
-    $('#model-vendors-count').textContent = `${vendors.length} 家`;
+    $('#model-vendors-count').textContent = `${matching.length} 家`;
     vendorList.innerHTML = vendorRows;
     vendorList.scrollTop = 0;
   }
@@ -244,14 +244,19 @@ stage.addEventListener('keydown', event => {
 
 const entries = parts.flatMap(part => part.vendors.map(vendor => ({ ...vendor, part })));
 const categories = [...new Set(parts.map(part => part.category))];
+const regions = [...new Set(entries.map(entry => entry.region))].sort((a, b) => a.localeCompare(b, 'zh-TW'));
 $('#filters').innerHTML = ['', ...categories].map(group => `<button type="button" data-group="${group}" aria-pressed="${!group}">${group || '全部元件'}</button>`).join('');
+$('#region').insertAdjacentHTML('beforeend', regions.map(region => `<option>${region}</option>`).join(''));
+$('#evidence').insertAdjacentHTML('beforeend', Object.entries(evidenceNames).map(([type, label]) => `<option value="${type}">${label}</option>`).join(''));
 
 function renderDirectory() {
   const query = $('#search').value.trim().toLocaleLowerCase();
   const evidenceType = $('#evidence').value;
-  const matches = entries.filter(({ company, role, region, part, evidence: type }) =>
+  const selectedRegion = $('#region').value;
+  const matches = entries.filter(({ company, role, region, part, relation = '', evidence: type }) =>
     (!category || part.category === category) && (!evidenceType || evidenceType === type) &&
-    `${company} ${role} ${part.name} ${part.english} ${part.short} ${region}`.toLocaleLowerCase().includes(query));
+    (!selectedRegion || region === selectedRegion) &&
+    `${company} ${role} ${part.name} ${part.english} ${part.short} ${region} ${relation}`.toLocaleLowerCase().includes(query));
   $('#result-count').textContent = `${matches.length} 筆元件與廠商對應`;
   $('#directory-grid').innerHTML = matches.map(({ company, role, region, part, evidence: type, source, relation, variant: entryVariant }) => `
     <article class="directory-card" style="${highlight(part)}">
@@ -303,6 +308,7 @@ function openExplorerPart(id, company) {
 mountOpticalGuide($('#optical-guide'), openExplorerPart);
 window.addEventListener('hashchange', updateNav);
 $('#search').addEventListener('input', renderDirectory);
+$('#region').addEventListener('change', renderDirectory);
 $('#evidence').addEventListener('change', renderDirectory);
 $('#source-links').innerHTML = Object.entries(sources).map(([key, [title]]) => `<li>${linkedSource(key, title)}</li>`).join('');
 renderDirectory();

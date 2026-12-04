@@ -152,6 +152,34 @@ test('supplier relationships and variant data stay explicit', () => {
   }
 });
 
+test('Taiwan supplier roles use the supported part and evidence type', () => {
+  const taiwan = parts.flatMap(part => part.vendors
+    .filter(row => row.region === '台灣')
+    .map(row => ({ ...row, part: part.id })));
+  const roles = taiwan.map(({ company, part, evidence, source }) => [company, part, evidence, source]);
+  for (const expected of [
+    ['上詮 FOCI', 'fau', 'collaboration', 'fociHimax'],
+    ['波若威 Browave', 'fau', 'capability', 'browaveFau'],
+    ['波若威 Browave', 'fiber', 'collaboration', 'partners'],
+    ['日月光 ASE', 'fau', 'collaboration', 'lightmatter'],
+    ['光聖 EZconn', 'fiber', 'capability', 'ezconnMpo'],
+    ['光聖 EZconn', 'els', 'collaboration', 'ezconnIet'],
+    ['華星光 LuxNet', 'els', 'capability', 'luxnet'],
+    ['聯亞 LandMark', 'els', 'capability', 'landmark'],
+  ]) {
+    assert.deepEqual(roles.find(([company, part]) => company === expected[0] && part === expected[1]), expected);
+  }
+  assert.deepEqual(taiwan.filter(row => row.evidence === 'supply').map(row => row.company).sort(), ['台積電 TSMC', '矽品 SPIL']);
+  for (const [company, relation] of [
+    ['日月光 ASE', '相關光引擎封裝'],
+    ['光聖 EZconn', '面板與配線端產品'],
+    ['華星光 LuxNet', '發射光次模組'],
+    ['聯亞 LandMark', '上游磊晶材料'],
+  ]) {
+    assert.ok(taiwan.some(row => row.company === company && row.relation === relation));
+  }
+});
+
 test('the integrated guide retains topology bounds and endpoint calculations', () => {
   assert.deepEqual(estimateFabric(9216, 144, 8, 'cpo'), {
     layers: 2, links: 18432, fibers: 147456, pluggableEnds: 9216, engineEnds: 27648,

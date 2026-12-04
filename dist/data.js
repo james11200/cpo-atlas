@@ -16,6 +16,12 @@ export const sources = {
   lumentum: ['Lumentum｜CPO 用高功率雷射', 'https://www.lumentum.com/en/products/data-center/cw-lasers/uhp-lasers-cpo'],
   coherent: ['Coherent｜CPO 與外部光源展示', 'https://ir.coherent.com/news-releases/news-release-details/coherent-demonstrates-multiple-co-packaged-optics-cpo'],
   productionVideo: ['NVIDIA｜Spectrum-X 量產夥伴影片', 'https://www.youtube.com/watch?v=CNM6Mmqrfeg'],
+  fociHimax: ['上詮與奇景｜CPO 光纖陣列與晶圓級光學合作', 'https://www.himax.com.tw/wp-content/uploads/2024/06/Himax-to-Make-Strategic-Investment-in-FOCI-Private-Placement-Financing-Final-cht.pdf#page=1'],
+  browaveFau: ['波若威｜法說會 CPO 光纖陣列產品', 'https://www.browave.com/uploads/images/Investors%20Conference%20Call%202025.pdf#page=13'],
+  ezconnMpo: ['光聖｜MPO 系列產品', 'https://www.ezconn.com/tw/product/FiberOpticsProducts/Passive/MPOSeries'],
+  ezconnIet: ['光聖｜與英特磊策略合作公告', 'https://www.ezconn.com/tw/news/CompanyNews/ezconn_iet'],
+  landmark: ['聯亞｜2025 年報，矽光子與 CPO 雷射磊晶', 'https://www.lmoc.com.tw/index.php?i=1&id=390&lang=cht&option=module&task=dfile#page=76'],
+  luxnet: ['華星光｜公司沿革，外部光源 TOSA 開發', 'https://www.luxnetcorp.com.tw/about-111-page179'],
   oif: ['OIF｜ELSFP 實作協議', 'https://www.oiforum.com/wp-content/uploads/OIF-ELSFP-02.0-1.pdf'],
   opticalExplainer: ['lllllin12｜光通訊實體連線圖解', 'https://joseppllj.github.io/optical-explainer/'],
   rack: ['NVIDIA｜GB300 NVL72 機櫃與運算托盤', 'https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components'],
@@ -32,7 +38,7 @@ export const sources = {
 
 const item = (company, region, role, evidence, source, details) => ({ company, region, role, evidence, source, ...details });
 
-export const evidenceNames = { named: '平台公開點名', collaboration: '公開共同開發', capability: '公開產品／技術' };
+export const evidenceNames = { supply: '公開供應關係', collaboration: '公開合作', capability: '公開產品能力' };
 
 export const parts = [
   {
@@ -45,8 +51,11 @@ export const parts = [
       item('Lightmatter', '美國', 'vClick 可拆式光纖陣列', 'collaboration', 'lightmatter'),
       item('SENKO', '日本', 'MPC 可拆式光學介面', 'collaboration', 'senko'),
       item('Corning', '美國', '高密度 FAU 與光纖端接', 'capability', 'corning'),
+      item('波若威 Browave', '台灣', 'CPO 光纖陣列，含可拆連接器用準直透鏡陣列', 'capability', 'browaveFau'),
       item('AGC', '日本', 'CPO 多排玻璃微透鏡，公開示例有 2 × 40', 'capability', 'agc', { variant: 'matrix' }),
       item('住友電工', '日本', 'CPO 二維光纖陣列研究原型（2 × 12）', 'capability', 'sumitomo', { variant: 'matrix' }),
+      item('上詮 FOCI', '台灣', '以 ReLFACon 透鏡光纖陣列連接器與奇景的晶圓級光學做整合', 'collaboration', 'fociHimax', { relation: 'FAU 光耦合方案' }),
+      item('日月光 ASE', '台灣', '與 Lightmatter 展示 vClick 可拆式 FAU 介面在模封與研磨流程的整合', 'collaboration', 'lightmatter', { relation: '相關光引擎封裝' }),
       item('SUNA', '中國', '側邊耦合用多通道 V 槽', 'capability', 'suna', { variant: 'linear', relation: '側邊耦合對照' }),
     ],
   },
@@ -71,7 +80,7 @@ export const parts = [
     detail: ['Driver / TIA', 'EIC–PIC 堆疊'],
     vendors: [
       item('台積電 TSMC', '台灣', 'COUPE 的 EIC 與 PIC 異質整合', 'capability', 'coupe'),
-      item('矽品 SPIL', '台灣', 'Spectrum-X 晶片級封裝、組裝與測試', 'named', 'production', { relation: '相關封裝服務' })
+      item('矽品 SPIL', '台灣', 'Spectrum-X 晶片級封裝、組裝與測試', 'supply', 'production', { relation: '相關封裝服務' })
     ],
   },
   {
@@ -79,7 +88,7 @@ export const parts = [
     description: '把波導、分光器、調變器與光偵測器整合在一顆晶片上。配合 EIC，將高速電訊號轉為光訊號，或將接收的光轉回電訊號。',
     detail: ['SiPh 矽光子', '波導與電光轉換'],
     vendors: [
-      item('台積電 TSMC', '台灣', 'Spectrum-X 矽光子晶圓製造', 'named', 'production'),
+      item('台積電 TSMC', '台灣', 'Spectrum-X 矽光子晶圓製造', 'supply', 'production'),
       item('AIM Photonics', '美國', '矽光子 PIC 製程與元件庫', 'capability', 'aim')
     ],
   },
@@ -105,10 +114,11 @@ export const parts = [
     description: '把光引擎的 Tx／Rx 訊號導向交換器面板，並以保偏光纖把外部雷射光引入引擎。三條分支用不同顏色標示。',
     detail: ['Tx / Rx 資料通道', 'PMF 外部雷射光路'],
     vendors: [
-      item('Corning', '美國', 'CPO 光纖、光纖組件與連接方案', 'named', 'partners'),
-      item('SENKO', '日本', '光連接器與光纖組件', 'named', 'partners'),
-      item('波若威 Browave', '台灣', '光連接器與光纖組件', 'named', 'partners'),
-      item('天孚通信 TFC', '中國', '光連接器與光纖組件', 'named', 'partners')
+      item('Corning', '美國', 'NVIDIA CPO 生態系的光纖與連接器合作', 'collaboration', 'partners'),
+      item('SENKO', '日本', 'NVIDIA CPO 生態系的光纖與連接器合作', 'collaboration', 'partners'),
+      item('波若威 Browave', '台灣', 'NVIDIA CPO 生態系的光纖與連接器合作', 'collaboration', 'partners'),
+      item('天孚通信 TFC', '中國', 'NVIDIA CPO 生態系的光纖與連接器合作', 'collaboration', 'partners'),
+      item('光聖 EZconn', '台灣', 'MPO 多芯光纖連接器、跳線與轉接器', 'capability', 'ezconnMpo', { relation: '面板與配線端產品' })
     ],
   },
   {
@@ -116,9 +126,12 @@ export const parts = [
     description: '位在光引擎封裝外，經保偏光纖向 PIC 提供連續波雷射光。示意的 ELSFP 是可插拔規格，光進入 PIC 後可由片上分光器分配給發射通道。',
     detail: ['封裝外光源', '連續波雷射'],
     vendors: [
-      item('Lumentum', '美國', 'Spectrum-X 量產雷射晶片製造', 'named', 'productionVideo'),
-      item('天孚通信 TFC', '中國', 'Spectrum-X 雷射模組組裝與驗證', 'named', 'production'),
-      item('Coherent', '美國', '以 InP 連續波雷射驅動的 ELS 模組', 'capability', 'coherent')
+      item('Lumentum', '美國', 'Spectrum-X 量產雷射晶片製造', 'supply', 'productionVideo'),
+      item('天孚通信 TFC', '中國', 'Spectrum-X 雷射模組組裝與驗證', 'supply', 'production'),
+      item('Coherent', '美國', '以 InP 連續波雷射驅動的 ELS 模組', 'capability', 'coherent'),
+      item('光聖 EZconn', '台灣', '公告與英特磊策略合作，規劃結合磊晶技術開發 CPO 外部光源方案', 'collaboration', 'ezconnIet', { relation: '外部光源開發' }),
+      item('華星光 LuxNet', '台灣', '已完成 CPO 外部雷射光源用 CWDM 發射光次模組（TOSA）開發', 'capability', 'luxnet', { relation: '發射光次模組' }),
+      item('聯亞 LandMark', '台灣', '矽光子與 CPO 用高功率、高穩定性連續波 DFB 雷射磊晶片', 'capability', 'landmark', { relation: '上游磊晶材料' })
     ],
   },
 ];
