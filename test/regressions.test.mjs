@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
 import { Matrix4, Vector3 } from '../dist/vendor/three.module.min.js';
-import { evidenceNames, parts, sources } from '../dist/data.js';
+import { evidenceNames, parts, progressNames, sources, stockListings } from '../dist/data.js';
 import { estimateFabric } from '../dist/optical-guide.js';
 
 const threeUrl = new URL('../dist/vendor/three.module.min.js', import.meta.url).href;
@@ -178,6 +178,27 @@ test('Taiwan supplier roles use the supported part and evidence type', () => {
   ]) {
     assert.ok(taiwan.some(row => row.company === company && row.relation === relation));
   }
+});
+
+test('every Taiwan role has a stock label and dated progress with a source', () => {
+  const rows = parts.flatMap(part => part.vendors.map(vendor => ({ ...vendor, part: part.id })));
+  for (const { company, region, progress } of rows) {
+    if (region !== '台灣') {
+      assert.equal(progress, undefined);
+      continue;
+    }
+    assert.match(stockListings[company], /\b\d{4}\b/);
+    assert.ok(progressNames[progress.stage] && sources[progress.source]);
+    assert.match(progress.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(new Date(progress.date).toISOString().slice(0, 10), progress.date);
+    assert.ok(progress.note);
+  }
+  assert.equal(stockListings['日月光 ASE'], '投控 3711 · 原 2311');
+  assert.equal(stockListings['矽品 SPIL'], '投控 3711 · 原 2325');
+  const ezconn = rows.filter(row => row.company === '光聖 EZconn');
+  assert.equal(ezconn.find(row => row.part === 'fiber').progress.stage, 'undisclosed');
+  assert.equal(ezconn.find(row => row.part === 'els').progress.stage, 'development');
+  assert.equal(rows.find(row => row.company === '矽品 SPIL').progress.label, '已小量生產');
 });
 
 test('the integrated guide retains topology bounds and endpoint calculations', () => {

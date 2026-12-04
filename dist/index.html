@@ -178,8 +178,8 @@
 
   <section class="directory secondary" id="directory" aria-labelledby="directory-title">
     <div class="section-header">
-      <div><div class="kicker"><span></span> SUPPLY CHAIN</div><h2 id="directory-title">供應鏈圖譜</h2><p>依元件、地區或證據類型篩選，並查看對應的 3D 零件與來源。</p></div>
-      <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="搜尋公司、元件或角色" aria-label="搜尋公司、元件或角色"></label>
+      <div><div class="kicker"><span></span> SUPPLY CHAIN</div><h2 id="directory-title">供應鏈圖譜</h2><p>查看 3D 零件、證據類型與台灣廠商的 CPO 進度。</p></div>
+      <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="搜尋公司、股票代號或元件" aria-label="搜尋公司、股票代號或元件"></label>
     </div>
     <div class="directory-controls">
       <div class="filter-row" id="filters" role="group" aria-label="依元件類型篩選"></div>
@@ -188,6 +188,8 @@
         <select id="region"><option value="">全部地區</option></select>
         <label class="sr-only" for="evidence">依證據類型篩選</label>
         <select id="evidence"><option value="">全部證據類型</option></select>
+        <label class="sr-only" for="progress-filter">依台灣廠商 CPO 進度篩選</label>
+        <select id="progress-filter"><option value="">全部 CPO 進度</option></select>
       </div>
     </div>
     <div class="result-count" id="result-count" aria-live="polite"></div>
@@ -196,8 +198,10 @@
 
   <section class="secondary sources" id="sources" aria-labelledby="source-title">
     <div class="section-header">
-      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>資料更新 <time datetime="2026-12-04">2026 年 12 月 4 日</time></p></div>
+      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>資料更新 <time datetime="2026-12-05">2026 年 12 月 5 日</time></p></div>
     </div>
+    <p class="scope"><strong>台灣廠商 CPO 進度</strong>以卡片上的業務項目為準，日期是所引法說、年報或公告的日期。「已量產出貨」包含已投產、小量生產等階段，卡片標出實際進度。「送樣驗證」包含工程試產及技術驗證。「開發中」涵蓋開發完成、待公開送樣或出貨的項目。</p>
+    <p class="scope">日月光與矽品已於 2018 年終止上市，兩張卡片均標示母公司日月光投控（3711）。<a href="https://wwwc.twse.com.tw/staticFiles/product/publication/0002000159.pdf#page=21" target="_blank" rel="noopener noreferrer">證交所上市異動紀錄</a></p>
     <div class="method">
       <div><b>公開供應關係</b><p>公開資料指明廠商在具名平台的量產、製造或組裝分工。</p></div>
       <div><b>公開合作</b><p>當事方公告策略合作、聯合開發或共同展示。卡片標明合作對象與範圍。</p></div>

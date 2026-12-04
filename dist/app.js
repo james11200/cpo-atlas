@@ -1,4 +1,4 @@
-import { parts, sources, evidenceNames } from './data.js';
+import { parts, sources, evidenceNames, progressNames, stockListings } from './data.js';
 import { mountOpticalGuide } from './optical-guide.js';
 
 const $ = selector => document.querySelector(selector);
@@ -52,6 +52,22 @@ function linkedSource(source, content, className = '') {
   return `<a class="${className}" href="${url}" target="_blank" rel="noopener noreferrer" title="${title}">${content}</a>`;
 }
 
+function companyName(company) {
+  const listing = stockListings[company];
+  return `<span class="vendor-name">${company}</span>${listing ? ` <span class="stock-code" title="股票代號">${listing}</span>` : ''}`;
+}
+
+function progressDetails(progress) {
+  if (!progress) return '';
+  const { stage, label = progressNames[stage], date, source, note } = progress;
+  const dateLabel = `<time datetime="${date}">${date}</time>`;
+  const reference = linkedSource(source, `${dateLabel} 來源`, 'progress-source');
+  return `<div class="vendor-progress">
+    <div class="progress-meta"><span class="progress-badge ${stage}">${label}</span>${reference}</div>
+    <p class="progress-note">${note}</p>
+  </div>`;
+}
+
 function renderPanel() {
   const isMatrix = selected.alternate && variant === 'matrix';
   const detail = isMatrix ? selected.alternate : selected.detail;
@@ -59,9 +75,12 @@ function renderPanel() {
   const vendors = matching.filter(vendor => !vendor.relation);
   const related = matching.filter(vendor => vendor.relation);
   const description = isMatrix ? '以 4 × 10 二維孔陣列容納光纖。示意中以 45° 反射面折轉光路，微透鏡調整光束，讓可拆介面更容易對準晶片。' : selected.description;
-  const vendorRow = vendor => linkedSource(vendor.source, `
-    <span class="vendor-name">${vendor.company}</span>${evidence(vendor.evidence)}
-    <span class="vendor-role">${vendor.role}</span>`, 'vendor-row');
+  const vendorRow = vendor => `<div class="vendor-entry">
+    ${linkedSource(vendor.source, `
+      <span>${companyName(vendor.company)}</span>${evidence(vendor.evidence)}
+      <span class="vendor-role">${vendor.role}</span>`, 'vendor-row')}
+    ${progressDetails(vendor.progress)}
+  </div>`;
   const vendorRows = [
     selected.vendorNote ? `<p class="vendor-note">${selected.vendorNote}</p>` : '',
     ...vendors.map(vendorRow),
@@ -248,21 +267,25 @@ const regions = [...new Set(entries.map(entry => entry.region))].sort((a, b) => 
 $('#filters').innerHTML = ['', ...categories].map(group => `<button type="button" data-group="${group}" aria-pressed="${!group}">${group || '全部元件'}</button>`).join('');
 $('#region').insertAdjacentHTML('beforeend', regions.map(region => `<option>${region}</option>`).join(''));
 $('#evidence').insertAdjacentHTML('beforeend', Object.entries(evidenceNames).map(([type, label]) => `<option value="${type}">${label}</option>`).join(''));
+$('#progress-filter').insertAdjacentHTML('beforeend', Object.entries(progressNames).map(([stage, label]) => `<option value="${stage}">${label}</option>`).join(''));
 
 function renderDirectory() {
   const query = $('#search').value.trim().toLocaleLowerCase();
   const evidenceType = $('#evidence').value;
   const selectedRegion = $('#region').value;
-  const matches = entries.filter(({ company, role, region, part, relation = '', evidence: type }) =>
+  const selectedProgress = $('#progress-filter').value;
+  const matches = entries.filter(({ company, role, region, part, relation = '', evidence: type, progress }) =>
     (!category || part.category === category) && (!evidenceType || evidenceType === type) &&
     (!selectedRegion || region === selectedRegion) &&
-    `${company} ${role} ${part.name} ${part.english} ${part.short} ${region} ${relation}`.toLocaleLowerCase().includes(query));
+    (!selectedProgress || progress?.stage === selectedProgress) &&
+    `${company} ${stockListings[company] ?? ''} ${role} ${part.name} ${part.english} ${part.short} ${region} ${relation}`.toLocaleLowerCase().includes(query));
   $('#result-count').textContent = `${matches.length} 筆元件與廠商對應`;
-  $('#directory-grid').innerHTML = matches.map(({ company, role, region, part, evidence: type, source, relation, variant: entryVariant }) => `
+  $('#directory-grid').innerHTML = matches.map(({ company, role, region, part, evidence: type, source, relation, variant: entryVariant, progress }) => `
     <article class="directory-card" style="${highlight(part)}">
-      <header><h3>${company}</h3><span class="region">${region}</span></header>
+      <header><h3>${companyName(company)}</h3><span class="region">${region}</span></header>
       <p>${role}</p>
       <div class="directory-badges">${evidence(type)}${relation ? `<span class="vendor-group-title">${relation}</span>` : ''}</div>
+      ${progressDetails(progress)}
       <footer>
         <button type="button" data-open-part="${part.id}" data-open-company="${company}" data-open-variant="${entryVariant ?? ''}">${legiblePart(part)}</button>
         ${linkedSource(source, `來源 ${icon('link')}`)}
@@ -310,6 +333,7 @@ window.addEventListener('hashchange', updateNav);
 $('#search').addEventListener('input', renderDirectory);
 $('#region').addEventListener('change', renderDirectory);
 $('#evidence').addEventListener('change', renderDirectory);
+$('#progress-filter').addEventListener('change', renderDirectory);
 $('#source-links').innerHTML = Object.entries(sources).map(([key, [title]]) => `<li>${linkedSource(key, title)}</li>`).join('');
 renderDirectory();
 updateNav();
