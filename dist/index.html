@@ -22,6 +22,7 @@
     <nav aria-label="主要導覽">
       <a class="nav-current" href="#explorer" aria-current="location">3D 拆解</a>
       <a href="#optical-guide">光互連</a>
+      <a href="#timeline">時間軸</a>
       <a href="#directory">供應鏈</a>
       <a href="#sources">資料來源</a>
     </nav>
@@ -176,6 +177,19 @@
     </div>
   </section>
 
+  <section class="secondary" id="timeline" aria-labelledby="timeline-title">
+    <div class="section-header">
+      <div>
+        <h2 id="timeline-title">台灣廠商 CPO 進度時間軸</h2>
+        <p>依公開里程碑的日期由早到晚排列。點選事件可查看對應的 3D 零件與廠商。</p>
+      </div>
+      <label class="sr-only" for="timeline-company">依廠商篩選時間軸</label>
+      <select id="timeline-company"><option value="">全部台灣廠商</option></select>
+    </div>
+    <div class="result-count" id="timeline-count" aria-live="polite"></div>
+    <ol class="timeline-list" id="timeline-list" role="list"></ol>
+  </section>
+
   <section class="directory secondary" id="directory" aria-labelledby="directory-title">
     <div class="section-header">
       <div><div class="kicker"><span></span> SUPPLY CHAIN</div><h2 id="directory-title">供應鏈圖譜</h2><p>查看 3D 零件、證據類型與台灣廠商的 CPO 進度。</p></div>
@@ -198,7 +212,7 @@
 
   <section class="secondary sources" id="sources" aria-labelledby="source-title">
     <div class="section-header">
-      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>資料更新 <time datetime="2026-12-05">2026 年 12 月 5 日</time></p></div>
+      <div><div class="kicker"><span></span> SOURCES &amp; SCOPE</div><h2 id="source-title">資料來源與標註方式</h2><p>資料更新 <time datetime="2026-12-07">2026 年 12 月 7 日</time></p></div>
     </div>
     <p class="scope"><strong>台灣廠商 CPO 進度</strong>以卡片上的業務項目為準，日期是所引法說、年報或公告的日期。「已量產出貨」包含已投產、小量生產等階段，卡片標出實際進度。「送樣驗證」包含工程試產及技術驗證。「開發中」涵蓋開發完成、待公開送樣或出貨的項目。</p>
     <p class="scope">日月光與矽品已於 2018 年終止上市，兩張卡片均標示母公司日月光投控（3711）。<a href="https://wwwc.twse.com.tw/staticFiles/product/publication/0002000159.pdf#page=21" target="_blank" rel="noopener noreferrer">證交所上市異動紀錄</a></p>

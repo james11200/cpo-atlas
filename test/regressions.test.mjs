@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
 import { Matrix4, Vector3 } from '../dist/vendor/three.module.min.js';
-import { evidenceNames, parts, progressNames, sources, stockListings } from '../dist/data.js';
+import { evidenceNames, parts, progressNames, sources, stockListings, taiwanMilestones } from '../dist/data.js';
 import { estimateFabric } from '../dist/optical-guide.js';
 
 const threeUrl = new URL('../dist/vendor/three.module.min.js', import.meta.url).href;
@@ -207,4 +207,24 @@ test('the integrated guide retains topology bounds and endpoint calculations', (
   });
   assert.deepEqual(estimateFabric(65537, 64, 8, 'cpo'), { capacity: 65536 });
   assert.equal(estimateFabric(0, 144, 8, 'cpo'), null);
+});
+
+test('the Taiwan timeline stays chronological and links to the matching supplier and part', () => {
+  const dates = taiwanMilestones.map(event => event.date);
+  assert.deepEqual(dates, [...dates].sort());
+  assert.equal(dates[0], '2023');
+  assert.equal(taiwanMilestones[0].source, 'luxnet');
+  assert.deepEqual(new Set(taiwanMilestones.map(event => event.company)), new Set(Object.keys(stockListings)));
+  for (const event of taiwanMilestones) {
+    const vendor = parts.find(part => part.id === event.partId)?.vendors
+      .find(row => row.company === event.company && row.variant === event.variant);
+    assert.equal(vendor?.region, '台灣');
+    assert.ok(event.title && event.note && sources[event.source]);
+    assert.ok(progressNames[event.stage] && event.stage !== 'undisclosed');
+    assert.match(event.date, /^\d{4}(?:-\d{2}-\d{2})?$/);
+  }
+  assert.deepEqual(taiwanMilestones.filter(event => event.company === '台積電 TSMC' && event.partId === 'eic')
+    .map(event => event.stage), ['development', 'production']);
+  assert.deepEqual(taiwanMilestones.filter(event => event.company === '上詮 FOCI' && event.partId === 'fau')
+    .map(event => event.stage), ['development', 'validation']);
 });

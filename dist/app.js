@@ -1,4 +1,4 @@
-import { parts, sources, evidenceNames, progressNames, stockListings } from './data.js';
+import { parts, sources, evidenceNames, progressNames, stockListings, taiwanMilestones } from './data.js';
 import { mountOpticalGuide } from './optical-guide.js';
 
 const $ = selector => document.querySelector(selector);
@@ -57,13 +57,17 @@ function companyName(company) {
   return `<span class="vendor-name">${company}</span>${listing ? ` <span class="stock-code" title="股票代號">${listing}</span>` : ''}`;
 }
 
+function progressBadge({ stage, label = progressNames[stage] }) {
+  return `<span class="progress-badge ${stage}">${label}</span>`;
+}
+
 function progressDetails(progress) {
   if (!progress) return '';
-  const { stage, label = progressNames[stage], date, source, note } = progress;
+  const { date, source, note } = progress;
   const dateLabel = `<time datetime="${date}">${date}</time>`;
   const reference = linkedSource(source, `${dateLabel} 來源`, 'progress-source');
   return `<div class="vendor-progress">
-    <div class="progress-meta"><span class="progress-badge ${stage}">${label}</span>${reference}</div>
+    <div class="progress-meta">${progressBadge(progress)}${reference}</div>
     <p class="progress-note">${note}</p>
   </div>`;
 }
@@ -262,6 +266,35 @@ stage.addEventListener('keydown', event => {
 });
 
 const entries = parts.flatMap(part => part.vendors.map(vendor => ({ ...vendor, part })));
+const timelineCompanies = [...new Set(taiwanMilestones.map(event => event.company))]
+  .sort((a, b) => a.localeCompare(b, 'zh-TW'));
+const timelineCompany = $('#timeline-company');
+timelineCompany.insertAdjacentHTML('beforeend', timelineCompanies
+  .map(company => `<option value="${company}">${company} · ${stockListings[company]}</option>`).join(''));
+
+function renderTimeline() {
+  const company = timelineCompany.value;
+  const milestones = taiwanMilestones.filter(event => !company || event.company === company);
+  $('#timeline-count').textContent = `${milestones.length} 筆公開里程碑`;
+  $('#timeline-list').innerHTML = milestones.map(event => {
+    const { date, company, partId, variant, title, note, source } = event;
+    const part = byId.get(partId);
+    return `<li class="timeline-event" style="${highlight(part)}">
+      <time datetime="${date}">${date.length === 4 ? `${date} 年` : date}</time>
+      <article class="timeline-card">
+        <div class="timeline-meta"><span>${companyName(company)}</span>${progressBadge(event)}</div>
+        <h3>
+          <button type="button" class="timeline-jump" data-open-part="${partId}" data-open-company="${company}" data-open-variant="${variant ?? ''}">
+            <span>${title}</span><span class="timeline-part">在 3D 查看 ${part.short} ${icon('chevron')}</span>
+          </button>
+        </h3>
+        <p>${note}</p>
+        ${linkedSource(source, `${icon('link')} ${sources[source][0]}`, 'timeline-source')}
+      </article>
+    </li>`;
+  }).join('');
+}
+
 const categories = [...new Set(parts.map(part => part.category))];
 const regions = [...new Set(entries.map(entry => entry.region))].sort((a, b) => a.localeCompare(b, 'zh-TW'));
 $('#filters').innerHTML = ['', ...categories].map(group => `<button type="button" data-group="${group}" aria-pressed="${!group}">${group || '全部元件'}</button>`).join('');
@@ -301,7 +334,7 @@ $('#filters').addEventListener('click', event => {
   renderDirectory();
 });
 
-$('#directory-grid').addEventListener('click', event => {
+document.querySelector('main').addEventListener('click', event => {
   const button = event.target.closest('[data-open-part]');
   if (!button) return;
   const { openPart, openCompany, openVariant } = button.dataset;
@@ -334,7 +367,9 @@ $('#search').addEventListener('input', renderDirectory);
 $('#region').addEventListener('change', renderDirectory);
 $('#evidence').addEventListener('change', renderDirectory);
 $('#progress-filter').addEventListener('change', renderDirectory);
+timelineCompany.addEventListener('change', renderTimeline);
 $('#source-links').innerHTML = Object.entries(sources).map(([key, [title]]) => `<li>${linkedSource(key, title)}</li>`).join('');
+renderTimeline();
 renderDirectory();
 updateNav();
 selectPart(selected.id);
