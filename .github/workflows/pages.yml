@@ -3,9 +3,6 @@ name: Deploy CPO Atlas to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'dist/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +10,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    name: Run regression tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test 3D picking and Taiwan supplier timeline
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/regressions.test.mjs
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
